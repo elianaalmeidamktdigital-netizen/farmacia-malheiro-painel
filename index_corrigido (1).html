@@ -1,0 +1,1597 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Farmácia Malheiro — Protótipo do Painel de E-mail Marketing</title><style>
+  :root{
+    --ink:#12312b;
+    --ink-soft:#3d554e;
+    --paper:#f6f4ee;
+    --paper-raised:#ffffff;
+    --line:#d9d3c4;
+    --pine:#1f4d43;
+    --pine-deep:#123028;
+    --sage:#7ea792;
+    --sage-pale:#e4ede6;
+    --clay:#b5652f;
+    --clay-pale:#f3e2d1;
+    --gold:#c99a3f;
+    --gold-pale:#f4ead2;
+    --danger:#a4472f;
+    --radius-s:6px;
+    --radius-m:10px;
+    --shadow: 0 1px 2px rgba(18,49,43,0.06), 0 6px 20px -10px rgba(18,49,43,0.15);
+  }
+  :root:not([data-theme="light"]){
+    @media (prefers-color-scheme: dark){
+      --ink:#eef2ee;
+      --ink-soft:#b9c7bf;
+      --paper:#0f1c18;
+      --paper-raised:#152a24;
+      --line:#294038;
+      --pine:#7ea792;
+      --pine-deep:#a9c6b8;
+      --sage:#5c8571;
+      --sage-pale:#1c332a;
+      --clay:#e2a26a;
+      --clay-pale:#2e2216;
+      --gold:#e0bd6f;
+      --gold-pale:#2c2515;
+      --danger:#e2907a;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 24px -10px rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#eef2ee;
+    --ink-soft:#b9c7bf;
+    --paper:#0f1c18;
+    --paper-raised:#152a24;
+    --line:#294038;
+    --pine:#7ea792;
+    --pine-deep:#a9c6b8;
+    --sage:#5c8571;
+    --sage-pale:#1c332a;
+    --clay:#e2a26a;
+    --clay-pale:#2e2216;
+    --gold:#e0bd6f;
+    --gold-pale:#2c2515;
+    --danger:#e2907a;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 24px -10px rgba(0,0,0,0.5);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    color:var(--pine-deep);
+  }
+
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 28px 90px;}
+
+  /* HEADER */
+  header.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:24px;
+    padding-bottom:28px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:32px;
+    flex-wrap:wrap;
+  }
+  .brandmark{display:flex;align-items:center;gap:14px;}
+  .brandmark .mark{
+    width:44px;height:44px;border-radius:50%;
+    background:linear-gradient(160deg,var(--pine) 0%, var(--pine-deep) 100%);
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .brandmark .mark svg{width:22px;height:22px;}
+  .brandmark .name{font-size:0.72rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.08em;margin:0 0 2px;}
+  .brandmark h1{font-size:1.5rem;margin:0;line-height:1.15;}
+  .top-meta{text-align:right;font-size:0.86rem;color:var(--ink-soft);}
+  .top-meta strong{color:var(--pine-deep);}
+
+  /* MONTH SELECTOR */
+  .month-rail{
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    padding-bottom:6px;
+    margin-bottom:34px;
+    scrollbar-width:thin;
+  }
+  .month-pill{
+    flex-shrink:0;
+    border:1px solid var(--line);
+    background:var(--paper-raised);
+    color:var(--ink-soft);
+    font-family:'Inter',sans-serif;
+    font-size:0.84rem;
+    font-weight:600;
+    padding:9px 16px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:all .15s ease;
+    white-space:nowrap;
+  }
+  .month-pill:hover{border-color:var(--sage);color:var(--pine-deep);}
+  .month-pill.active{
+    background:var(--pine-deep);
+    border-color:var(--pine-deep);
+    color:#f6f4ee;
+  }
+  .month-pill.empty{opacity:0.45;border-style:dashed;}
+
+  /* SECTIONS */
+  section{margin-bottom:44px;}
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+  .section-head h2{font-size:1.2rem;margin:0;}
+  .section-head p.hint{margin:2px 0 0;font-size:0.85rem;color:var(--ink-soft);max-width:520px;}
+  .badge{
+    font-size:0.72rem;
+    font-weight:600;
+    padding:4px 10px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+  .badge.direct{background:var(--sage-pale);color:var(--pine);}
+  .badge.attrib{background:var(--gold-pale);color:#8a6410;}
+
+  /* STAT CARDS */
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:14px;
+  }
+  .stat-card{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-radius:var(--radius-m);
+    padding:20px 20px 18px;
+    box-shadow:var(--shadow);
+  }
+  .stat-card .label{font-size:0.78rem;color:var(--ink-soft);margin-bottom:8px;font-weight:500;}
+  .stat-card .value{font-family:'Fraunces',serif;font-size:1.7rem;font-weight:600;color:var(--pine-deep);line-height:1.1;}
+  .stat-card .value small{font-size:0.95rem;font-weight:500;color:var(--ink-soft);}
+  .stat-card .sub{font-size:0.78rem;margin-top:6px;color:var(--ink-soft);}
+  .stat-card .sub.up{color:var(--pine);}
+  .stat-card .sub.down{color:var(--danger);}
+
+  /* COUPON TABLE */
+  .table-card{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-radius:var(--radius-m);
+    overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+  table{width:100%;border-collapse:collapse;font-size:0.87rem;}
+  thead th{
+    text-align:left;
+    font-size:0.72rem;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    color:var(--ink-soft);
+    font-weight:600;
+    padding:12px 16px;
+    background:var(--sage-pale);
+    border-bottom:1px solid var(--line);
+  }
+  thead th.num{text-align:right;}
+  tbody td{
+    padding:11px 16px;
+    border-bottom:1px solid var(--line);
+    color:var(--ink);
+    vertical-align:middle;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody td.num{text-align:right;font-variant-numeric:tabular-nums;}
+  tbody td.coupon-name{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    color:var(--pine-deep);
+  }
+  tbody td.campaign-name{color:var(--ink-soft);font-size:0.85rem;}
+  tr.total-row td{
+    font-weight:700;
+    background:var(--gold-pale);
+    color:#7a5a0d;
+    border-top:2px solid var(--gold);
+  }
+  tr.editable-row:hover{background:rgba(126,167,146,0.06);}
+  td[contenteditable="true"]{
+    outline:none;
+    border-radius:4px;
+    cursor:text;
+  }
+  td[contenteditable="true"]:hover{background:rgba(126,167,146,0.12);}
+  td[contenteditable="true"]:focus{background:var(--sage-pale);box-shadow:0 0 0 2px var(--sage);}
+
+  /* RD funnel bars */
+  .split-bar{
+    display:flex;
+    height:10px;
+    border-radius:5px;
+    overflow:hidden;
+    margin-top:10px;
+    background:var(--line);
+  }
+  .split-bar .seg-auto{background:var(--pine);}
+  .split-bar .seg-camp{background:var(--gold);}
+  .split-legend{display:flex;gap:18px;margin-top:8px;font-size:0.78rem;color:var(--ink-soft);}
+  .split-legend span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+  .dot.auto{background:var(--pine);}
+  .dot.camp{background:var(--gold);}
+
+  /* alert / callout */
+  .callout{
+    display:flex;
+    gap:12px;
+    background:var(--clay-pale);
+    border:1px solid rgba(181,101,47,0.25);
+    border-radius:var(--radius-m);
+    padding:16px 18px;
+    font-size:0.86rem;
+    color:#6b4322;
+    line-height:1.5;
+    margin-top:16px;
+  }
+  :root[data-theme="dark"] .callout,
+  :root:not([data-theme="light"]) .callout{
+    @media (prefers-color-scheme: dark){ color:#e2a26a; }
+  }
+  .callout .icon{flex-shrink:0;font-size:1.1rem;line-height:1;margin-top:1px;}
+
+  /* TREND */
+  .trend-card{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-radius:var(--radius-m);
+    padding:26px 24px 20px;
+    box-shadow:var(--shadow);
+  }
+  #trendChart{width:100%;height:auto;display:block;}
+  .trend-legend{display:flex;gap:22px;margin-top:14px;flex-wrap:wrap;font-size:0.82rem;color:var(--ink-soft);}
+  .trend-legend span{display:inline-flex;align-items:center;gap:7px;}
+  .swatch{width:14px;height:3px;border-radius:2px;display:inline-block;}
+
+  /* CAMPAIGN LIST RD */
+  .campaign-list{list-style:none;margin:0;padding:0;}
+  .campaign-list li{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    padding:10px 0;
+    border-bottom:1px solid var(--line);
+    font-size:0.86rem;
+  }
+  .campaign-list li:last-child{border-bottom:none;}
+  .campaign-list .cname{color:var(--ink);}
+  .campaign-list .cval{font-variant-numeric:tabular-nums;font-weight:600;color:var(--pine-deep);white-space:nowrap;}
+  .campaign-list .ctype{
+    font-size:0.68rem;
+    padding:2px 7px;
+    border-radius:5px;
+    margin-left:8px;
+    font-weight:600;
+  }
+  .ctype.auto{background:var(--sage-pale);color:var(--pine);}
+  .ctype.camp{background:var(--gold-pale);color:#8a6410;}
+
+  /* two col layout */
+  .cols-2{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;}
+  @media (max-width:820px){.cols-2{grid-template-columns:1fr;}}
+
+  /* add month button */
+  .month-actions{display:flex;gap:8px;align-items:center;}
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-size:0.82rem;
+    font-weight:600;
+    padding:8px 14px;
+    border-radius:var(--radius-s);
+    border:1px solid var(--line);
+    background:var(--paper-raised);
+    color:var(--pine-deep);
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .btn:hover{border-color:var(--pine);background:var(--sage-pale);}
+  .btn.primary{background:var(--pine-deep);color:#f6f4ee;border-color:var(--pine-deep);}
+  .btn.primary:hover{background:var(--pine);}
+  .btn.ghost{background:transparent;}
+  .btn.small{padding:5px 10px;font-size:0.74rem;}
+
+  footer.notes{
+    margin-top:50px;
+    padding-top:22px;
+    border-top:1px solid var(--line);
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    line-height:1.6;
+  }
+
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--ink-soft);
+  }
+  .empty-state .display{font-size:1.3rem;margin-bottom:8px;color:var(--pine-deep);}
+
+  .save-toast{
+    position:fixed;
+    bottom:22px;
+    right:22px;
+    background:var(--pine-deep);
+    color:#f6f4ee;
+    padding:11px 18px;
+    border-radius:var(--radius-s);
+    font-size:0.82rem;
+    font-weight:500;
+    box-shadow:var(--shadow);
+    opacity:0;
+    transform:translateY(8px);
+    transition:all .25s ease;
+    pointer-events:none;
+    z-index:50;
+  }
+  .save-toast.show{opacity:1;transform:translateY(0);}
+
+  ::-webkit-scrollbar{height:6px;}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px;}
+
+/* Protótipo: indicadores visíveis e operação simples */
+.proto-pill{font-size:.69rem;letter-spacing:.08em;font-weight:700;color:var(--pine);background:var(--sage-pale);padding:9px 12px;border-radius:999px;white-space:nowrap}
+.toolbar{justify-content:flex-end}
+.toolbar .proto-pill{margin-right:auto}
+@media (max-width:680px){.toolbar{justify-content:flex-start}.toolbar .proto-pill{width:100%;margin-right:0}.wrap{padding:22px 14px 55px}}
+/* Professional dashboard additions */
+:root{color-scheme:light}
+.wrap{max-width:1200px}
+header.top{margin-bottom:24px}
+.top-meta{line-height:1.6}
+.dashboard-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:15px 0 14px;flex-wrap:wrap}
+.dashboard-intro .eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--clay);font-weight:700;margin:0 0 5px}
+.dashboard-intro h2{font-size:1.6rem;margin:0}
+.dashboard-intro p{color:var(--ink-soft);font-size:.87rem;margin:4px 0 0}
+.editor-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
+.toolbar .btn{font-size:.78rem}
+.notice{font-size:.82rem;color:var(--ink-soft);background:var(--sage-pale);border-left:3px solid var(--sage);padding:10px 14px;border-radius:5px;margin:0 0 24px;line-height:1.6}
+.field{display:flex;flex-direction:column;gap:6px;font-size:.82rem;font-weight:600;color:var(--ink-soft)}
+.field input,.field select{width:100%;border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--paper-raised);color:var(--ink);font:inherit;font-weight:400}
+.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:14px 0}
+.section-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+input[type=file]{display:none}
+.small-note{font-size:.78rem;color:var(--ink-soft)}
+.month-rail{margin-bottom:6px}
+.month-pill{font-size:.81rem}
+.table-card table{table-layout:auto}
+.table-card input,.table-card select{background:transparent;border:1px solid transparent;border-radius:5px;padding:6px 5px;font:inherit;color:var(--ink);width:100%;min-width:75px;max-width:100%;outline-offset:1px}
+.table-card input[type=number]{font-variant-numeric:tabular-nums}
+.table-card input[data-coupon][data-field=campaign],.table-card input[data-action][data-field=name]{min-width:160px}
+.table-card td{padding:8px 12px}
+.table-card th{white-space:nowrap}
+.table-card input:disabled,.table-card select:disabled{opacity:1;-webkit-text-fill-color:var(--ink);color:var(--ink);cursor:default;appearance:none}
+.table-card input:disabled[type=number]{-moz-appearance:textfield}
+.table-card input:disabled::-webkit-inner-spin-button{appearance:none}
+body.editing .table-card input,body.editing .table-card select{border-color:var(--line);background:var(--paper-raised);padding:6px 7px}
+body:not(.editing) #newCoupon,body:not(.editing) #newAction,body:not(.editing) [data-delete-coupon],body:not(.editing) [data-delete-action],body:not(.editing) .rd-editor{display:none!important}
+body:not(.editing) .table-card th:last-child,body:not(.editing) .table-card td:last-child:has([data-delete-coupon]),body:not(.editing) .table-card td:last-child:has([data-delete-action]){display:none}
+body.editing #editBtn{background:var(--gold-pale);border-color:var(--gold);color:var(--pine-deep)}
+body.editing .table-card input:focus,body.editing .table-card select:focus{outline:2px solid var(--sage)}
+body.editing .notice{display:block}
+.stat-card{min-height:115px}
+.stat-card .value{font-size:1.55rem}
+#trendChart{min-width:570px}
+.trend-card{overflow-x:auto}
+.save-toast{z-index:10}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+@media (max-width:680px){.wrap{padding:20px 14px 70px}.top-meta{text-align:left}.dashboard-intro h2{font-size:1.3rem}.table-card{overflow-x:auto}.table-card table{min-width:670px}.trend-card{padding:12px}.stat-card .value{font-size:1.3rem}}
+</style></head><body><div class="wrap">
+<header class="top"><div class="brandmark"><div class="mark"><svg viewBox="0 0 24 24" fill="none" width="24" height="24"><path d="M12 2C9 6 6 8.5 6 13a6 6 0 0012 0c0-4.5-3-7-6-11z" fill="#f6f4ee"/><path d="M12 8v10M8.5 13.5c0 2 1.5 3.5 3.5 3.5" stroke="#1f4d43" stroke-width="1.3"/></svg></div><div><p class="name">Farmácia Malheiro</p><h1>Painel de E-mail Marketing</h1></div></div><div class="top-meta">Acompanhamento mensal de campanhas<br><strong id="rangeLabel"></strong></div></header>
+<div class="toolbar"><span class="proto-pill">PROTÓTIPO • ATUALIZADO ATÉ NOVEMBRO/2026</span><button type="button" class="btn" id="exportBtn">↓ Salvar backup</button><button type="button" class="btn" id="importBtn">↑ Recuperar backup</button><input type="file" id="importFile" accept=".json,application/json"><button type="button" class="btn" id="exportCsvBtn">↓ Exportar CSV</button><button type="button" class="btn" id="resetBtn" hidden>Restaurar histórico original</button></div>
+<div class="dashboard-intro"><div><p class="eyebrow">RESULTADOS POR PERÍODO</p><h2 id="selectedMonthTitle">Acompanhamento mensal</h2><p>Escolha um mês para consultar resultados. Para testar alterações, clique em Editar mês.</p></div><div class="editor-controls"><button type="button" class="btn primary" id="editBtn">✎ Editar mês</button><span class="small-note" id="saveStatus" role="status">Dados disponíveis para validação</span></div></div><div class="month-rail" id="monthRail"></div>
+<div class="section-toolbar"><button type="button" class="btn" id="addMonthBtn">+ Adicionar próximo mês</button></div>
+<div id="dashboardBody"></div>
+<section id="trendSection"><div class="section-head"><div><h2>Evolução ao longo do período</h2><p class="hint">Comparação das tendências de receita atribuída no RD Station e vendas com cupons (escalas independentes).</p></div></div><div class="trend-card"><svg id="trendChart" viewBox="0 0 1100 340" role="img" aria-label="Evolução mensal de receita atribuída e cupons"></svg><div class="trend-legend"><span><span class="swatch" style="background:var(--pine)"></span>Receita RD Station</span><span><span class="swatch" style="background:var(--gold)"></span>Vendas com cupons</span></div></div></section>
+<footer class="notes"><strong>Fontes e interpretação:</strong> “Cupons utilizados” corresponde aos pedidos com cupom no checkout/Loja Integrada. “Receita atribuída — RD Station” corresponde à atribuição reportada no RD Station. As fontes medem conceitos distintos e <strong>não devem ser somadas</strong>. A descrição de janela de atribuição de 5 dias foi preservada do painel original e deve ser conferida com a configuração do RD Station. Os dados históricos foram importados dos arquivos fornecidos. Em novembro/2026, a soma das 14 ações exibidas é R$ 14.389,44, enquanto o total informado pelo RD Station é R$ 14.389,45 (diferença de R$ 0,01 entre detalhamento e indicador). Nos cupons de novembro, foi excluído 1 pedido cancelado.</footer>
+</div><div class="save-toast" id="saveToast" role="status"></div><script>
+
+const ORIGINAL_DATA = {
+  "2025-11": {
+    "coupons": [
+      {
+        "campaign": "Black Friday",
+        "coupon": "Cupom Black total",
+        "orders": 77,
+        "value": 16936.67
+      }
+    ],
+    "rd": {
+      "revenue": 4196.18,
+      "orders": 34,
+      "rdOrders": 34,
+      "autoOrders": 31,
+      "campOrders": 3,
+      "auto": 3896.48,
+      "autoPct": 93,
+      "camp": 299.7,
+      "campPct": 7,
+      "list": [
+        {
+          "name": "Black Friday 20/11/2025 18%",
+          "orders": 9,
+          "value": 1367.54,
+          "type": "auto"
+        },
+        {
+          "name": "Black Friday 20/11/2025 15%",
+          "orders": 9,
+          "value": 1367.54,
+          "type": "auto"
+        },
+        {
+          "name": "[六] Reengajamento de clientes +90 dias",
+          "orders": 7,
+          "value": 955.16,
+          "type": "auto"
+        },
+        {
+          "name": "Black Friday 28/11/2025 18%",
+          "orders": 4,
+          "value": 444.57,
+          "type": "auto"
+        },
+        {
+          "name": "Black Friday 26/11/2025 18%",
+          "orders": 4,
+          "value": 419.71,
+          "type": "auto"
+        },
+        {
+          "name": "Black Friday 27/11/2025 18%",
+          "orders": 3,
+          "value": 340.86,
+          "type": "auto"
+        },
+        {
+          "name": "[六][LT] Vitamina D3 e K2",
+          "orders": 2,
+          "value": 217.95,
+          "type": "auto"
+        },
+        {
+          "name": "[六][Repik] - Vitamina D3 e K2",
+          "orders": 2,
+          "value": 173.5,
+          "type": "auto"
+        },
+        {
+          "name": "[六][Repik][Memória] - Melhore sua concentração #1",
+          "orders": 1,
+          "value": 126.2,
+          "type": "auto"
+        },
+        {
+          "name": "Black Friday - 25/11/2025 18%",
+          "orders": 1,
+          "value": 83.25,
+          "type": "auto"
+        }
+      ]
+    }
+  },
+  "2025-12": {
+    "coupons": [
+      {
+        "campaign": "Dezembro",
+        "coupon": "Cupom Final 10",
+        "orders": 60,
+        "value": 10432.78
+      }
+    ],
+    "rd": {
+      "revenue": 3272.52,
+      "orders": 681,
+      "rdOrders": 25,
+      "autoOrders": 25,
+      "campOrders": 0,
+      "auto": 3272.52,
+      "autoPct": 100,
+      "camp": 0,
+      "campPct": 0,
+      "list": [
+        {
+          "name": "Reengajamento – Dezembro-2025 1.1",
+          "orders": 10,
+          "value": 1099.01,
+          "type": "auto"
+        },
+        {
+          "name": "Reengajamento – Dezembro-2025 1.4 D3 + K2",
+          "orders": 4,
+          "value": 718.07,
+          "type": "auto"
+        },
+        {
+          "name": "Black Friday 28/11/2025 18%",
+          "orders": 3,
+          "value": 607.14,
+          "type": "auto"
+        },
+        {
+          "name": "Reengajamento – Dezembro-2025 1.3",
+          "orders": 4,
+          "value": 385.84,
+          "type": "auto"
+        },
+        {
+          "name": "Reengajamento – Dezembro-2025 1.2",
+          "orders": 1,
+          "value": 205,
+          "type": "auto"
+        },
+        {
+          "name": "Reengajamento – Dezembro-2025 1.5 Magnésios",
+          "orders": 1,
+          "value": 97.6,
+          "type": "auto"
+        },
+        {
+          "name": "[六][LT] Vitamina D3 e K2",
+          "orders": 1,
+          "value": 95.03,
+          "type": "auto"
+        },
+        {
+          "name": "Reengajamento – Dezembro-2025 1.6",
+          "orders": 1,
+          "value": 64.83,
+          "type": "auto"
+        }
+      ]
+    }
+  },
+  "2026-01": {
+    "coupons": [
+      {
+        "campaign": "Recompra Janeiro",
+        "coupon": "Cupom Verão14malheiro",
+        "orders": 61,
+        "value": 14269.46
+      },
+      {
+        "campaign": "Primeira Compra Janeiro",
+        "coupon": "Verao16malheiro",
+        "orders": 61,
+        "value": 11958.32
+      },
+      {
+        "campaign": "Magnésio Janeiro",
+        "coupon": "Veraomag15",
+        "orders": 25,
+        "value": 5047.85
+      }
+    ],
+    "rd": {
+      "revenue": 2909.79,
+      "orders": 783,
+      "rdOrders": 22,
+      "autoOrders": 22,
+      "campOrders": 0,
+      "auto": 2909.79,
+      "autoPct": 100,
+      "camp": 0,
+      "campPct": 0,
+      "list": [
+        {
+          "name": "Reativação de clientes | Janeiro Verão 1.4 -90 dias",
+          "orders": 3,
+          "value": 419.74,
+          "type": "auto"
+        },
+        {
+          "name": "Reativação de clientes | Janeiro Verão 1.3",
+          "orders": 3,
+          "value": 380.53,
+          "type": "auto"
+        },
+        {
+          "name": "Black Friday 20/11/2025 15%",
+          "orders": 1,
+          "value": 348.92,
+          "type": "auto"
+        },
+        {
+          "name": "Reativação de clientes | Janeiro Verão 1.1",
+          "orders": 1,
+          "value": 285.67,
+          "type": "auto"
+        },
+        {
+          "name": "Magnésios | Energia e bem-estar no Verão 1.3",
+          "orders": 2,
+          "value": 285.47,
+          "type": "auto"
+        },
+        {
+          "name": "Magnésios | Energia e bem-estar no Verão 1.4",
+          "orders": 2,
+          "value": 238.38,
+          "type": "auto"
+        },
+        {
+          "name": "Reativação de clientes | Janeiro Verão 1.5",
+          "orders": 3,
+          "value": 237.31,
+          "type": "auto"
+        },
+        {
+          "name": "Magnésios | Energia e bem-estar no Verão 1.5",
+          "orders": 2,
+          "value": 222.45,
+          "type": "auto"
+        },
+        {
+          "name": "Reativação de clientes | Janeiro Verão 1.2",
+          "orders": 2,
+          "value": 169.21,
+          "type": "auto"
+        },
+        {
+          "name": "[六] Reengajamento de clientes +90 dias",
+          "orders": 1,
+          "value": 154.35,
+          "type": "auto"
+        }
+      ]
+    }
+  },
+  "2026-02": {
+    "coupons": [
+      {
+        "campaign": "Clientes +90 dias sem compra",
+        "coupon": "Mag10",
+        "orders": 2,
+        "value": 108.07
+      },
+      {
+        "campaign": "Novos Clientes Fevereiro",
+        "coupon": "Comecar12",
+        "orders": 50,
+        "value": 8022.47
+      },
+      {
+        "campaign": "Clientes +90 dias sem compra",
+        "coupon": "Saudade10",
+        "orders": 15,
+        "value": 2368.2
+      },
+      {
+        "campaign": "Carnaval Fevereiro",
+        "coupon": "Carnaval 15.1",
+        "orders": 87,
+        "value": 20322.02
+      },
+      {
+        "campaign": "Carnaval Fevereiro",
+        "coupon": "Carnaval 15.2",
+        "orders": 85,
+        "value": 23097.79
+      },
+      {
+        "campaign": "Carnaval Fevereiro",
+        "coupon": "Carnaval15.3",
+        "orders": 31,
+        "value": 6222.25
+      }
+    ],
+    "rd": {
+      "revenue": 3500.67,
+      "orders": 693,
+      "rdOrders": 26,
+      "autoOrders": 22,
+      "campOrders": 4,
+      "auto": 3123.64,
+      "autoPct": 89,
+      "camp": 377.03,
+      "campPct": 11,
+      "list": [
+        {
+          "name": "Fevereiro 2026 – + 90 dias",
+          "orders": 9,
+          "value": 1040.17,
+          "type": "auto"
+        },
+        {
+          "name": "Fevereiro 2026 – Magnésio",
+          "orders": 5,
+          "value": 722.59,
+          "type": "auto"
+        },
+        {
+          "name": "Reativação de clientes | Janeiro Verão 1.5",
+          "orders": 1,
+          "value": 350.3,
+          "type": "auto"
+        },
+        {
+          "name": "Reativação de clientes | Janeiro Verão 1.4",
+          "orders": 1,
+          "value": 246.43,
+          "type": "auto"
+        },
+        {
+          "name": "Fevereiro 2026 Campanha Mensal 1.1",
+          "orders": 2,
+          "value": 228.62,
+          "type": "camp"
+        },
+        {
+          "name": "[六][LT] Vitamina D3 e K2",
+          "orders": 1,
+          "value": 211.26,
+          "type": "auto"
+        },
+        {
+          "name": "Reativação de clientes | Janeiro Verão 1.2",
+          "orders": 1,
+          "value": 201.7,
+          "type": "auto"
+        },
+        {
+          "name": "Conversão de novos clientes | Janeiro Verão 1.4",
+          "orders": 1,
+          "value": 141.03,
+          "type": "auto"
+        },
+        {
+          "name": "Magnésios | Energia e bem-estar no Verão 1.5",
+          "orders": 1,
+          "value": 109.43,
+          "type": "auto"
+        },
+        {
+          "name": "Fevereiro 2026 – Campanha Mensal 1.2",
+          "orders": 1,
+          "value": 77.13,
+          "type": "camp"
+        }
+      ]
+    }
+  },
+  "2026-03": {
+    "coupons": [
+      {
+        "campaign": "Mês do Consumidor",
+        "coupon": "Consumidor15",
+        "orders": 104,
+        "value": 21530.37
+      }
+    ],
+    "rd": {
+      "revenue": 6039.4,
+      "orders": 852,
+      "rdOrders": 44,
+      "autoOrders": 27,
+      "campOrders": 17,
+      "auto": 3831.07,
+      "autoPct": 63,
+      "camp": 2208.33,
+      "campPct": 37,
+      "list": [
+        {
+          "name": "Março 2026 – 180 dias –",
+          "orders": 21,
+          "value": 2919.26,
+          "type": "auto"
+        },
+        {
+          "name": "Março 2026 – Mês do consumidor 1.1 – e-mail",
+          "orders": 5,
+          "value": 877.66,
+          "type": "camp"
+        },
+        {
+          "name": "Conversão de novos clientes | Janeiro Verão 1.4",
+          "orders": 2,
+          "value": 443.23,
+          "type": "auto"
+        },
+        {
+          "name": "Duplicado de Março 2026 – Mês do consumidor 1.4",
+          "orders": 2,
+          "value": 303.06,
+          "type": "camp"
+        },
+        {
+          "name": "E-mail de Março 2026 – Mês do consumidor 1.5",
+          "orders": 3,
+          "value": 275.32,
+          "type": "camp"
+        },
+        {
+          "name": "Fevereiro 2026 – Campanha Mensal 1.3",
+          "orders": 2,
+          "value": 221.68,
+          "type": "camp"
+        },
+        {
+          "name": "Março 2026 – Mês do consumidor 1.2 e-mail",
+          "orders": 2,
+          "value": 192.83,
+          "type": "camp"
+        },
+        {
+          "name": "Março 2026 – Primeira Compra",
+          "orders": 1,
+          "value": 187.04,
+          "type": "auto"
+        },
+        {
+          "name": "Conversão de novos clientes | Janeiro Verão 1.5",
+          "orders": 1,
+          "value": 179.32,
+          "type": "auto"
+        },
+        {
+          "name": "Fevereiro 2026 – Campanha Mensal 1.2",
+          "orders": 1,
+          "value": 147.15,
+          "type": "camp"
+        }
+      ]
+    }
+  },
+  "2026-04": {
+    "coupons": [
+      {
+        "campaign": "Pop-up",
+        "coupon": "ABRIL15",
+        "orders": null,
+        "value": 37191.84
+      },
+      {
+        "campaign": "Campanha Abril",
+        "coupon": "IMUNIDADE15",
+        "orders": null,
+        "value": 3885.52
+      },
+      {
+        "campaign": "Campanha Abril",
+        "coupon": "FOCO15",
+        "orders": null,
+        "value": 4178.14
+      },
+      {
+        "campaign": "Campanha Abril",
+        "coupon": "SAUDE10",
+        "orders": null,
+        "value": 1638.61
+      },
+      {
+        "campaign": "Campanha Abril",
+        "coupon": "ENERGIA15",
+        "orders": null,
+        "value": 1638.61
+      }
+    ],
+    "rd": {
+      "revenue": 7740.29,
+      "orders": 873,
+      "rdOrders": 65,
+      "autoOrders": 28,
+      "campOrders": 37,
+      "auto": 3467.83,
+      "autoPct": 45,
+      "camp": 4272.46,
+      "campPct": 55,
+      "list": [
+        {
+          "name": "E-mail Toda base | Abril 2024",
+          "orders": 11,
+          "value": 1527.35,
+          "type": "camp"
+        },
+        {
+          "name": "E-mail Toda base | Abril 2024 1.2",
+          "orders": 16,
+          "value": 1469.28,
+          "type": "camp"
+        },
+        {
+          "name": "LEADS SEM VENDAS ABRIL 1.6",
+          "orders": 14,
+          "value": 1338.54,
+          "type": "auto"
+        },
+        {
+          "name": "E-mail Toda base | Abril 2024 1.4",
+          "orders": 6,
+          "value": 713.18,
+          "type": "camp"
+        },
+        {
+          "name": "Março 2026 – 180 dias –",
+          "orders": 4,
+          "value": 579.9,
+          "type": "auto"
+        },
+        {
+          "name": "[六] Reengajamento de clientes +90 dias",
+          "orders": 1,
+          "value": 464.11,
+          "type": "auto"
+        },
+        {
+          "name": "E-mail de Março 2026 – Mês do consumidor 1.5",
+          "orders": 1,
+          "value": 401.04,
+          "type": "camp"
+        },
+        {
+          "name": "LEADS 10/25 | 03/26",
+          "orders": 3,
+          "value": 350.81,
+          "type": "auto"
+        },
+        {
+          "name": "...ABRIL 1.2",
+          "orders": 2,
+          "value": 271.26,
+          "type": "auto"
+        },
+        {
+          "name": "[GOAT] LEADS RECOMPRA ABRIL/2026 +180 DIAS",
+          "orders": 2,
+          "value": 238.92,
+          "type": "auto"
+        }
+      ]
+    }
+  },
+  "2026-05": {
+    "coupons": [
+      {
+        "campaign": "",
+        "coupon": "SECAMAIO",
+        "orders": 3,
+        "value": 635.9
+      },
+      {
+        "campaign": "",
+        "coupon": "DIETAMAIO",
+        "orders": 2,
+        "value": 296.87
+      },
+      {
+        "campaign": "",
+        "coupon": "CARRINHO1",
+        "orders": 1,
+        "value": 207.23
+      }
+    ],
+    "rd": {
+      "revenue": 8684.28,
+      "orders": null,
+      "rdOrders": 47,
+      "autoOrders": 5,
+      "campOrders": 42,
+      "auto": 1138.99,
+      "autoPct": 13,
+      "camp": 7545.29,
+      "campPct": 87,
+      "list": [
+        {
+          "name": "E-mail Toda base | Maio | 2025 – 1.2",
+          "type": "camp",
+          "orders": 10,
+          "value": 2739.82
+        },
+        {
+          "name": "E-mail Toda base | Maio | 2025 – 1.1",
+          "type": "camp",
+          "orders": 15,
+          "value": 2476.92
+        },
+        {
+          "name": "E-mail Toda base | Abril 2024 1.4",
+          "type": "camp",
+          "orders": 6,
+          "value": 1122.93
+        },
+        {
+          "name": "E-mail Toda base | Maio | 2025 – 1.5",
+          "type": "camp",
+          "orders": 5,
+          "value": 564.16
+        },
+        {
+          "name": "LEADS SEM VENDAS ABRIL 1.6",
+          "type": "auto",
+          "orders": 3,
+          "value": 508.47
+        },
+        {
+          "name": "Carrinho Abandonado",
+          "type": "auto",
+          "orders": 1,
+          "value": 427.77
+        },
+        {
+          "name": "E-mail Toda base | Maio | 2025 – 1.4 desengajados",
+          "type": "camp",
+          "orders": 2,
+          "value": 219.25
+        },
+        {
+          "name": "E-mail Toda base | Maio | 2025 – 1.3",
+          "type": "camp",
+          "orders": 3,
+          "value": 211.32
+        },
+        {
+          "name": "E-mail Toda base | Abril 2024 1.2",
+          "type": "camp",
+          "orders": 1,
+          "value": 210.89
+        },
+        {
+          "name": "[六] Reengajamento de clientes +90 dias",
+          "type": "auto",
+          "orders": 1,
+          "value": 202.75
+        }
+      ]
+    }
+  },
+  "2026-06": {
+    "coupons": [
+      {
+        "campaign": "",
+        "coupon": "FINALIZE12",
+        "orders": 74,
+        "value": 14995.11
+      },
+      {
+        "campaign": "",
+        "coupon": "CUIDADO15",
+        "orders": 30,
+        "value": 6782.2
+      },
+      {
+        "campaign": "",
+        "coupon": "CARRINHO1",
+        "orders": 5,
+        "value": 1192.77
+      },
+      {
+        "campaign": "",
+        "coupon": "BRASIL15",
+        "orders": 3,
+        "value": 908.91
+      }
+    ],
+    "rd": {
+      "revenue": 7317.59,
+      "orders": 757,
+      "rdOrders": 47,
+      "autoOrders": 7,
+      "campOrders": 40,
+      "auto": 1343.23,
+      "autoPct": 18,
+      "camp": 5974.36,
+      "campPct": 82,
+      "list": [
+        {
+          "name": "Carrinho Abandonado",
+          "orders": 6,
+          "value": 1305.66,
+          "type": "auto"
+        },
+        {
+          "name": "LEADS SEM VENDAS ABRIL 1.6",
+          "orders": 1,
+          "value": 37.57,
+          "type": "auto"
+        }
+      ]
+    }
+  },
+  "2026-07": {
+    "coupons": [
+      {
+        "campaign": "",
+        "coupon": "INVERNO12",
+        "orders": 51,
+        "value": 12790.08
+      },
+      {
+        "campaign": "",
+        "coupon": "CARRINHO10",
+        "orders": 7,
+        "value": 1277.77
+      },
+      {
+        "campaign": "",
+        "coupon": "SONO12",
+        "orders": 5,
+        "value": 1155.67
+      },
+      {
+        "campaign": "",
+        "coupon": "FOCO10",
+        "orders": 5,
+        "value": 1061.45
+      }
+    ],
+    "rd": {
+      "revenue": 5336.75,
+      "orders": 745,
+      "rdOrders": 41,
+      "autoOrders": 2,
+      "campOrders": 39,
+      "auto": 112.26,
+      "autoPct": 2,
+      "camp": 5224.49,
+      "campPct": 98,
+      "list": [
+        {
+          "name": "Carrinho Abandonado",
+          "orders": 1,
+          "value": 63.96,
+          "type": "auto"
+        },
+        {
+          "name": "LEADS SEM VENDAS 10/25 | 03/26",
+          "orders": 1,
+          "value": 48.3,
+          "type": "auto"
+        }
+      ]
+    }
+  },
+  "2026-08": {
+    "coupons": [
+      {
+        "campaign": "",
+        "coupon": "AGOSTO15",
+        "orders": 139,
+        "value": 28182.17
+      },
+      {
+        "campaign": "",
+        "coupon": "CORACAO12",
+        "orders": 10,
+        "value": 1287.25
+      },
+      {
+        "campaign": "",
+        "coupon": "PAISAUDAVEL15",
+        "orders": 4,
+        "value": 740.64
+      },
+      {
+        "campaign": "",
+        "coupon": "RENOVAPAI15",
+        "orders": 2,
+        "value": 692.66
+      },
+      {
+        "campaign": "",
+        "coupon": "BOASVINDAS10",
+        "orders": 2,
+        "value": 367.91
+      }
+    ],
+    "rd": {
+      "revenue": 7423.66,
+      "orders": 829,
+      "rdOrders": 43,
+      "autoOrders": 36,
+      "campOrders": 7,
+      "auto": 6355.68,
+      "autoPct": 86,
+      "camp": 1067.98,
+      "campPct": 14,
+      "list": [
+        {
+          "name": "Agosto | Fluxo Nutrição | Toda base |",
+          "orders": 32,
+          "value": 5572.9,
+          "type": "auto"
+        },
+        {
+          "name": "Carrinho Abandonado",
+          "orders": 2,
+          "value": 344.81,
+          "type": "auto"
+        },
+        {
+          "name": "Fluxo de Automação – Boas vindas leads sem compra",
+          "orders": 1,
+          "value": 237.87,
+          "type": "auto"
+        },
+        {
+          "name": "Fluxo Recuperação de Pedido Cancelado",
+          "orders": 1,
+          "value": 200.1,
+          "type": "auto"
+        }
+      ]
+    }
+  },
+  "2026-09": {
+    "coupons": [
+      {
+        "campaign": "",
+        "coupon": "CUIDESE12",
+        "orders": 16,
+        "value": 3575.89
+      },
+      {
+        "campaign": "",
+        "coupon": "CUIDADOPRIMAVERA",
+        "orders": 17,
+        "value": 3335.45
+      },
+      {
+        "campaign": "",
+        "coupon": "OLHAR12",
+        "orders": 4,
+        "value": 709.61
+      }
+    ],
+    "rd": {
+      "revenue": 7781.06,
+      "orders": 703,
+      "rdOrders": 46,
+      "autoOrders": 43,
+      "campOrders": 3,
+      "auto": 7397.14,
+      "autoPct": 95,
+      "camp": 383.92,
+      "campPct": 5,
+      "list": [
+        {
+          "name": "Setembro | Fluxo Nutrição | Toda base |",
+          "orders": 29,
+          "value": 4965.22,
+          "type": "auto"
+        },
+        {
+          "name": "Carrinho Abandonado",
+          "orders": 7,
+          "value": 1380.16,
+          "type": "auto"
+        },
+        {
+          "name": "[六] Reengajamento de clientes +90 dias",
+          "orders": 1,
+          "value": 458.92,
+          "type": "auto"
+        },
+        {
+          "name": "Fluxo Recuperação de Pedido Cancelado",
+          "orders": 3,
+          "value": 369.59,
+          "type": "auto"
+        },
+        {
+          "name": "E-mail Junho – 2026 | 1.2",
+          "orders": 1,
+          "value": 140.3,
+          "type": "camp"
+        },
+        {
+          "name": "E-mail Toda base | Abril 2024 1.2",
+          "orders": 1,
+          "value": 128.41,
+          "type": "camp"
+        },
+        {
+          "name": "Fluxo Nutrição | Toda base | E-mail 1.6.2",
+          "orders": 1,
+          "value": 115.21,
+          "type": "camp"
+        },
+        {
+          "name": "Agosto | Fluxo Nutrição | Toda base |",
+          "orders": 1,
+          "value": 95.4,
+          "type": "auto"
+        },
+        {
+          "name": "[六][LT] Vitamina D3 e K2",
+          "orders": 1,
+          "value": 73.04,
+          "type": "auto"
+        },
+        {
+          "name": "Black Friday 20/11/2025 15%",
+          "orders": 1,
+          "value": 54.8,
+          "type": "auto"
+        }
+      ]
+    }
+  },
+  "2026-10": {
+    "coupons": [
+      {
+        "campaign": "",
+        "coupon": "OUTUBROROSA",
+        "orders": 11,
+        "value": 2049.01
+      },
+      {
+        "campaign": "",
+        "coupon": "BELEZA12",
+        "orders": 4,
+        "value": 593.57
+      },
+      {
+        "campaign": "",
+        "coupon": "PROJETOVERAO15",
+        "orders": 15,
+        "value": 3435.63
+      },
+      {
+        "campaign": "",
+        "coupon": "MODOFOCO",
+        "orders": 8,
+        "value": 2304.37
+      }
+    ],
+    "rd": {
+      "revenue": 6799.75,
+      "orders": null,
+      "rdOrders": 37,
+      "autoOrders": 37,
+      "campOrders": 0,
+      "auto": 6799.75,
+      "camp": 0,
+      "autoPct": 100,
+      "campPct": 0,
+      "list": [
+        {
+          "name": "Outubro | Fluxo Nutrição | Toda base |",
+          "type": "auto",
+          "orders": 26,
+          "value": 5003.47
+        },
+        {
+          "name": "Setembro | Fluxo Nutrição | Toda base |",
+          "type": "auto",
+          "orders": 7,
+          "value": 1332.65
+        },
+        {
+          "name": "Fluxo Recuperação de Pedido Cancelado",
+          "type": "auto",
+          "orders": 2,
+          "value": 214.45
+        },
+        {
+          "name": "[六] Reengajamento de clientes +90 dias",
+          "type": "auto",
+          "orders": 1,
+          "value": 207.37
+        },
+        {
+          "name": "LEADS SEM VENDAS 10/25 | 03/26",
+          "type": "auto",
+          "orders": 1,
+          "value": 41.8
+        }
+      ]
+    }
+  },
+  "2026-11": {
+    "coupons": [
+      {
+        "campaign": "Pop-up Black Friday 2026",
+        "coupon": "MALHEIROVIP",
+        "orders": 47,
+        "value": 14554.44
+      },
+      {
+        "campaign": "Campanhas de novembro",
+        "coupon": "NOVEMBRO15",
+        "orders": 37,
+        "value": 8413.51
+      },
+      {
+        "campaign": "Black Friday",
+        "coupon": "BLACK15",
+        "orders": 17,
+        "value": 4114.97
+      },
+      {
+        "campaign": "Black Friday",
+        "coupon": "MALHEIROBLACK",
+        "orders": 10,
+        "value": 2477.99
+      },
+      {
+        "campaign": "Esquenta Black Friday",
+        "coupon": "ESQUENTA15",
+        "orders": 3,
+        "value": 1020.33
+      }
+    ],
+    "rd": {
+      "revenue": 14389.45,
+      "orders": null,
+      "rdOrders": 89,
+      "autoOrders": 32,
+      "campOrders": 57,
+      "auto": 5736.7,
+      "camp": 8652.75,
+      "autoPct": 40,
+      "campPct": 60,
+      "list": [
+        {
+          "name": "Black Friday 2026",
+          "type": "auto",
+          "orders": 18,
+          "value": 3926.8
+        },
+        {
+          "name": "Black Friday 1.7 | 19/11/2026",
+          "type": "camp",
+          "orders": 9,
+          "value": 1618.94
+        },
+        {
+          "name": "Black Friday 1.9 | 25/11/2026",
+          "type": "camp",
+          "orders": 10,
+          "value": 1363.77
+        },
+        {
+          "name": "Black Friday 1.2 | 04/11/2026",
+          "type": "camp",
+          "orders": 8,
+          "value": 1302.11
+        },
+        {
+          "name": "Black Friday 1.3 | 08/11/2026",
+          "type": "camp",
+          "orders": 8,
+          "value": 1137.49
+        },
+        {
+          "name": "Black Friday 1.4 | 10/11/2026",
+          "type": "camp",
+          "orders": 5,
+          "value": 1135.68
+        },
+        {
+          "name": "Outubro | Fluxo Nutrição | Toda base |",
+          "type": "auto",
+          "orders": 7,
+          "value": 1007.98
+        },
+        {
+          "name": "Black Friday 1.8 | 23/11/2026",
+          "type": "camp",
+          "orders": 6,
+          "value": 910.0
+        },
+        {
+          "name": "Black Friday 1.1 | 01/11/2026",
+          "type": "camp",
+          "orders": 5,
+          "value": 559.34
+        },
+        {
+          "name": "Fluxo Recuperação de Pedido Cancelado",
+          "type": "auto",
+          "orders": 5,
+          "value": 540.55
+        },
+        {
+          "name": "Black Friday 1.6 | 16/11/2026",
+          "type": "camp",
+          "orders": 5,
+          "value": 528.52
+        },
+        {
+          "name": "Agosto | Fluxo Nutrição | Toda base |",
+          "type": "auto",
+          "orders": 1,
+          "value": 153.25
+        },
+        {
+          "name": "Setembro | Fluxo Nutrição | Toda base |",
+          "type": "auto",
+          "orders": 1,
+          "value": 108.11
+        },
+        {
+          "name": "Black Friday 1.5 | 13/11/2026",
+          "type": "camp",
+          "orders": 1,
+          "value": 96.9
+        }
+      ]
+    },
+    "popup": {
+      "title": "Black Friday 2026",
+      "coupon": "MALHEIROVIP",
+      "visitors": 68,
+      "leads": 192,
+      "conversion": 282,
+      "note": "Métricas apresentadas pelo RD Station; a taxa de conversão é a exibida no relatório."
+    }
+  }
+};
+const KEY = 'farmacia_malheiro_prototipo_ate_novembro_2026_v2';
+const MONTH_NAMES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const clone=x=>JSON.parse(JSON.stringify(x));
+const money=v=> Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=v=>v===null||v===undefined?'—':Number(v).toLocaleString('pt-BR');
+const sortedMonths=()=>Object.keys(DATA).sort();
+const label=m=>{const [y,mo]=m.split('-').map(Number);return MONTH_NAMES[mo-1]+' '+y};
+const shortLabel=m=>{const [y,mo]=m.split('-').map(Number);return MONTH_NAMES[mo-1].slice(0,3)+'/'+String(y).slice(-2)};
+const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let DATA;try{const raw=localStorage.getItem(KEY);DATA=raw?JSON.parse(raw):clone(ORIGINAL_DATA);if(!DATA||typeof DATA!=='object'||Array.isArray(DATA))throw Error('invalid');for(const [month,data] of Object.entries(ORIGINAL_DATA)){if(!Object.prototype.hasOwnProperty.call(DATA,month) || month==='2026-10' || month==='2026-11') DATA[month]=clone(data);}}catch(e){DATA=clone(ORIGINAL_DATA)}
+let currentMonth=sortedMonths().at(-1);
+let editing=false;
+function setEditMode(value){editing=value;document.body.classList.toggle('editing',editing);document.querySelector('#editBtn').textContent=editing?'✓ Salvar e concluir':'✎ Editar mês';document.querySelectorAll('[data-coupon],[data-action],[data-rd]').forEach(el=>el.disabled=!editing);}
+let timer;
+function toast(message){const el=document.querySelector('#saveToast');el.textContent=message;el.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),2500)}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(DATA));document.querySelector('#saveStatus').textContent='Rascunho salvo neste navegador';toast('Alteração salva no protótipo')}catch(e){document.querySelector('#saveStatus').textContent='Falha ao salvar — exporte um backup';toast('Armazenamento indisponível: exporte backup')}}
+function sumCoupons(m){const entries=DATA[m]?.coupons||[];return {orders:entries.some(x=>x.orders==null)?null:entries.reduce((s,x)=>s+(Number(x.orders)||0),0),value:entries.reduce((s,x)=>s+(Number(x.value)||0),0)}}
+function ensure(m){const d=DATA[m];d.coupons??=[];d.rd??={};const r=d.rd;r.revenue??=0;r.orders??=null;r.rdOrders??=null;r.autoOrders??=null;r.campOrders??=null;r.auto??=0;r.camp??=0;r.autoPct??=0;r.campPct??=0;r.list??=[]}
+function renderRail(){const months=sortedMonths();document.querySelector('#rangeLabel').textContent=shortLabel(months[0])+' — '+shortLabel(months.at(-1));document.querySelector('#monthRail').innerHTML=months.map(m=>`<button type="button" class="month-pill ${m===currentMonth?'active':''}" data-month="${m}">${shortLabel(m)}</button>`).join('');}
+function render(){ensure(currentMonth);renderRail();document.querySelector('#selectedMonthTitle').textContent=label(currentMonth);const d=DATA[currentMonth],s=sumCoupons(currentMonth),r=d.rd;
+const rows=d.coupons.map((c,i)=>`<tr><td><input aria-label="Campanha ${i+1}" data-coupon="${i}" data-field="campaign" value="${escapeHtml(c.campaign)}"></td><td><input aria-label="Cupom ${i+1}" data-coupon="${i}" data-field="coupon" value="${escapeHtml(c.coupon)}"></td><td><input aria-label="Pedidos ${i+1}" data-coupon="${i}" data-field="orders" type="number" min="0" step="1" value="${c.orders==null?'':c.orders}"></td><td><input aria-label="Valor ${i+1}" data-coupon="${i}" data-field="value" type="number" min="0" step="0.01" value="${c.value??0}"></td><td><button class="btn small" data-delete-coupon="${i}" aria-label="Excluir cupom ${i+1}">✕</button></td></tr>`).join('');
+const campaignRows=r.list.map((x,i)=>`<tr><td><input aria-label="Nome da ação ${i+1}" data-action="${i}" data-field="name" value="${escapeHtml(x.name)}"></td><td><select aria-label="Tipo de ação ${i+1}" data-action="${i}" data-field="type"><option value="auto" ${x.type==='auto'?'selected':''}>Fluxo</option><option value="camp" ${x.type==='camp'?'selected':''}>Campanha</option></select></td><td><input aria-label="Pedidos da ação ${i+1}" type="number" min="0" step="1" data-action="${i}" data-field="orders" value="${x.orders??''}"></td><td><input aria-label="Receita da ação ${i+1}" type="number" min="0" step="0.01" data-action="${i}" data-field="value" value="${x.value??0}"></td><td><button class="btn small" data-delete-action="${i}" aria-label="Excluir ação ${i+1}">✕</button></td></tr>`).join('');
+document.querySelector('#dashboardBody').innerHTML=`
+<section><div class="section-head"><div><h2>Cupons utilizados — ${label(currentMonth)}</h2><p class="hint">Pedidos e vendas registrados no checkout. Edite os campos na tabela.</p></div><span class="badge direct">Rastreamento direto</span></div>
+<div class="stat-grid"><div class="stat-card"><div class="label">Pedidos com cupom</div><div class="value">${num(s.orders)}</div></div><div class="stat-card"><div class="label">Valor vendido total</div><div class="value">${money(s.value)}</div></div><div class="stat-card"><div class="label">Cupons lançados</div><div class="value">${d.coupons.length}</div></div></div>
+<div class="table-card" style="margin-top:16px"><table><thead><tr><th>Campanha</th><th>Cupom</th><th>Pedidos</th><th>Valor vendido (R$)</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="5">Nenhum cupom lançado.</td></tr>'}</tbody></table></div><div class="section-toolbar"><button class="btn" id="newCoupon">+ Adicionar cupom</button></div></section>
+<section><div class="section-head"><div><h2>Receita atribuída — RD Station</h2><p class="hint">Indicadores e detalhamento de fluxos e campanhas. Os valores abaixo podem ser atualizados.</p></div><span class="badge attrib">Atribuição RD Station</span></div>
+<div class="stat-grid"><div class="stat-card"><div class="label">Receita atribuída</div><div class="value">${money(r.revenue)}</div></div><div class="stat-card"><div class="label">Pedidos atribuídos ao RD</div><div class="value">${num(r.rdOrders)}</div></div><div class="stat-card"><div class="label">Automação / campanhas</div><div class="value" style="font-size:1.2rem">${r.autoPct||0}% / ${r.campPct||0}%</div><div class="split-bar"><div class="seg-auto" style="width:${Math.max(0,Math.min(100,r.autoPct||0))}%"></div><div class="seg-camp" style="width:${Math.max(0,Math.min(100,r.campPct||0))}%"></div></div><div class="split-legend"><span>Fluxos ${money(r.auto)}</span><span>Campanhas ${money(r.camp)}</span></div></div></div>
+<div class="table-card rd-editor" style="margin-top:16px;padding:18px"><h3 style="font-size:1rem;margin:0 0 8px">Editar indicadores do RD Station</h3><div class="field-grid">
+${[['revenue','Receita atribuída (R$)'],['orders','Pedidos totais da loja'],['rdOrders','Pedidos atribuídos ao RD'],['autoOrders','Pedidos por fluxos'],['campOrders','Pedidos por campanhas'],['auto','Receita por fluxos (R$)'],['camp','Receita por campanhas (R$)']].map(([key,lab])=>`<label class="field">${lab}<input data-rd="${key}" type="number" min="0" step="${['orders','rdOrders','autoOrders','campOrders'].includes(key)?1:'.01'}" value="${r[key]??''}" placeholder="Não informado"></label>`).join('')}
+</div><p class="small-note">Os percentuais de fluxos e campanhas são calculados automaticamente a partir das respectivas receitas. Campos vazios de pedidos representam dados não informados.</p></div>
+<div class="table-card" style="margin-top:16px"><div style="padding:16px 16px 4px"><h3 style="font-size:1rem;margin:0">Fluxos e campanhas do mês</h3></div><table><thead><tr><th>Ação</th><th>Tipo</th><th>Pedidos</th><th>Receita (R$)</th><th></th></tr></thead><tbody>${campaignRows||'<tr><td colspan="5">Nenhuma ação detalhada.</td></tr>'}</tbody></table></div><div class="section-toolbar"><button class="btn" id="newAction">+ Adicionar fluxo ou campanha</button></div></section>
+${d.popup?`<section><div class="section-head"><div><h2>Pop-up — ${escapeHtml(d.popup.title||'Campanha')}</h2><p class="hint">Captação de leads por pop-up, conforme relatório do RD Station.</p></div><span class="badge direct">Captação de leads</span></div><div class="stat-grid"><div class="stat-card"><div class="label">Visitantes por canal</div><div class="value">${num(d.popup.visitors)}</div></div><div class="stat-card"><div class="label">Leads registrados</div><div class="value">${num(d.popup.leads)}</div></div><div class="stat-card"><div class="label">Conversão exibida no RD</div><div class="value">${num(d.popup.conversion)}%</div></div><div class="stat-card"><div class="label">Cupom do pop-up</div><div class="value" style="font:700 1.25rem Inter,sans-serif">${escapeHtml(d.popup.coupon)}</div><div class="sub">${num((d.coupons||[]).find(c=>c.coupon===d.popup.coupon)?.orders??0)} pedidos enviados · ${money((d.coupons||[]).find(c=>c.coupon===d.popup.coupon)?.value??0)}</div></div></div><p class="small-note" style="margin-top:12px">${escapeHtml(d.popup.note||'')}</p></section>`:''}`;
+document.querySelectorAll('input[data-coupon],select[data-coupon],input[data-action],select[data-action],input[data-rd]').forEach(el=>el.addEventListener('change',onEdit));renderChart();setEditMode(editing);}
+function onEdit(e){const el=e.target,key=el.dataset.field,v=el.value;const numeric=el.type==='number',value=numeric?(v===''?null:Number(v)):v;
+if(el.dataset.coupon!==undefined)DATA[currentMonth].coupons[Number(el.dataset.coupon)][key]=value;
+else if(el.dataset.action!==undefined)DATA[currentMonth].rd.list[Number(el.dataset.action)][key]=value;
+else if(el.dataset.rd!==undefined){const rd=DATA[currentMonth].rd;rd[el.dataset.rd]=value;if(['auto','camp'].includes(el.dataset.rd)){const total=Number(rd.auto||0)+Number(rd.camp||0);rd.autoPct=total?Math.round(Number(rd.auto||0)/total*100):0;rd.campPct=total?100-rd.autoPct:0;}}
+persist();render();}
+function renderChart(){const ms=sortedMonths(),svg=document.querySelector('#trendChart');if(ms.length<2){svg.innerHTML='';return}const W=1100,H=340,left=60,right=30,top=26,bottom=44,pw=W-left-right,ph=H-top-bottom,rd=ms.map(m=>Number(DATA[m].rd?.revenue)||0),cu=ms.map(m=>sumCoupons(m).value),maxRd=Math.max(...rd,1),maxCu=Math.max(...cu,1);const x=i=>left+i*pw/(ms.length-1),y=(v,max)=>top+ph-(v/max)*ph;const poly=(arr,max)=>arr.map((v,i)=>(i?'L':'M')+x(i)+','+y(v,max)).join(' ');let html='';for(let g=0;g<=4;g++){let yy=top+g*ph/4;html+=`<line x1="${left}" y1="${yy}" x2="${W-right}" y2="${yy}" stroke="var(--line)"/>`;}html+=`<path d="${poly(rd,maxRd)}" fill="none" stroke="#1f4d43" stroke-width="2.5"/><path d="${poly(cu,maxCu)}" fill="none" stroke="#c99a3f" stroke-width="2.5" stroke-dasharray="6,4"/>`;ms.forEach((m,i)=>{html+=`<circle cx="${x(i)}" cy="${y(rd[i],maxRd)}" r="4" fill="#1f4d43"><title>${label(m)}: ${money(rd[i])} RD Station</title></circle><circle cx="${x(i)}" cy="${y(cu[i],maxCu)}" r="4" fill="#c99a3f"><title>${label(m)}: ${money(cu[i])} cupons</title></circle><text x="${x(i)}" y="${H-15}" text-anchor="middle" font-size="${ms.length>13?10:12}" fill="var(--ink-soft)">${shortLabel(m)}</text>`;});svg.innerHTML=html;}
+function download(name,contents,mime){const blob=new Blob([contents],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.month){currentMonth=b.dataset.month;editing=false;render()}if(b.id==='newCoupon'){DATA[currentMonth].coupons.push({campaign:'',coupon:'',orders:null,value:0});persist();render()}if(b.id==='newAction'){DATA[currentMonth].rd.list.push({name:'',type:'auto',orders:null,value:0});persist();render()}if(b.dataset.deleteCoupon!==undefined){if(confirm('Excluir este cupom?')){DATA[currentMonth].coupons.splice(Number(b.dataset.deleteCoupon),1);persist();render()}}if(b.dataset.deleteAction!==undefined){if(confirm('Excluir esta ação?')){DATA[currentMonth].rd.list.splice(Number(b.dataset.deleteAction),1);persist();render()}}});
+document.querySelector('#editBtn').onclick=()=>{if(editing){persist()}setEditMode(!editing)};
+document.querySelector('#addMonthBtn').onclick=()=>{const last=sortedMonths().at(-1),[yy,mm]=last.split('-').map(Number),next=mm===12?`${yy+1}-01`:`${yy}-${String(mm+1).padStart(2,'0')}`;DATA[next]={coupons:[],rd:{revenue:0,orders:null,rdOrders:null,autoOrders:null,campOrders:null,auto:0,camp:0,autoPct:0,campPct:0,list:[]}};currentMonth=next;editing=true;persist();render()};
+document.querySelector('#exportBtn').onclick=()=>download('farmacia-malheiro-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'malheiro-v2',exportedAt:new Date().toISOString(),data:DATA},null,2),'application/json');
+document.querySelector('#importBtn').onclick=()=>document.querySelector('#importFile').click();
+document.querySelector('#importFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const obj=JSON.parse(await file.text()),value=obj.data||obj;if(!value||typeof value!=='object'||Array.isArray(value)||!Object.keys(value).length||!Object.entries(value).every(([k,v])=>/^\d{4}-(0[1-9]|1[0-2])$/.test(k)&&v&&Array.isArray(v.coupons)&&v.rd&&typeof v.rd==='object'))throw Error('Formato incorreto');if(!confirm('Substituir todos os dados atuais pelos dados deste backup?'))return;DATA=clone(value);currentMonth=sortedMonths().at(-1);editing=false;persist();render();toast('Backup importado')}catch(err){alert('Não foi possível importar: arquivo JSON incompatível.')}finally{e.target.value=''}};
+document.querySelector('#exportCsvBtn').onclick=()=>{const csv=[['Mês','Pedidos com cupom','Vendas com cupons (R$)','Receita RD (R$)','Pedidos RD','Receita fluxos (R$)','Receita campanhas (R$)'],...sortedMonths().map(m=>{const s=sumCoupons(m),r=DATA[m].rd||{};return [m,s.orders??'',s.value,r.revenue??'',r.rdOrders??'',r.auto??'',r.camp??'']})].map(row=>row.map(c=>'"'+String(c).replaceAll('"','""')+'"').join(';')).join('\r\n');download('farmacia-malheiro-resumo.csv','\ufeff'+csv,'text/csv;charset=utf-8')};
+document.querySelector('#resetBtn').onclick=()=>{if(confirm('Restaurar a versão inicial do protótipo? Faça um backup antes.')){DATA=clone(ORIGINAL_DATA);currentMonth=sortedMonths().at(-1);editing=false;persist();render()}};
+render();
+</script></body></html>
